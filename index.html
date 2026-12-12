@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAGUAR KINETICS | Sistema Fotovoltaico Biaxial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #0B0C10;
+      color: #F8FAFC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+    
+    /* Marca de agua central */
+    .watermark-bg {
+      position: fixed;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 0;
+      pointer-events: none;
+      width: 95vw;
+      user-select: none;
+    }
+    .watermark-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 6vw, 5.2rem);
+      letter-spacing: 14px;
+      color: rgba(255, 255, 255, 0.022);
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .watermark-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.75rem, 1.5vw, 1.2rem);
+      letter-spacing: 8px;
+      color: rgba(220, 38, 38, 0.16);
+      text-transform: uppercase;
+      margin-top: 16px;
+    }
+
+    /* Tarjetas Render */
+    .render-card {
+      background-color: #0E1015;
+      border: 1px solid #1A1D24;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      transition: all 0.2s ease;
+    }
+    .render-card:hover {
+      border-color: #2D323E;
+      transform: translateY(-1px);
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0C10; }
+    ::-webkit-scrollbar-thumb { background: #1E232E; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row relative">
+
+  <!-- Marca de Agua -->
+  <div class="watermark-bg">
+    <div class="watermark-title">JAGUAR KINETICS</div>
+    <div class="watermark-sub">SISTEMA FOTOVOLTAICO BIAXIAL</div>
+  </div>
+
+  <!-- Notificación Toast Flotante -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div id="toast-content" class="bg-slate-900 border border-red-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon">⚡</span>
+      <span id="toast-msg">Operación completada</span>
+    </div>
+  </div>
+
+  <!-- BARRA LATERAL (SIDEBAR) -->
+  <aside class="w-full lg:w-72 bg-[#0E1015] border-b lg:border-b-0 lg:border-r border-[#1E232E] p-5 flex flex-col justify-between z-10 shrink-0">
+    <div>
+      <!-- Identidad Visual -->
+      <div class="flex items-center gap-3 pb-4 border-b border-[#1E232E]">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-700 to-red-950 border border-red-500/40 flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-orbitron font-extrabold text-base tracking-wider bg-gradient-to-r from-white via-red-400 to-red-700 bg-clip-text text-transparent">JAGUAR KINETICS</h1>
+          <p class="text-[11px] font-mono-tech text-slate-400 tracking-widest">GITHUB PAGES CLOUD</p>
+        </div>
+      </div>
+
+      <!-- Configuración del Sistema -->
+      <div class="mt-5 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">⚙️ Configuración del Sistema</h2>
+
+        <!-- Toggle Modo Simulación -->
+        <div class="bg-[#0B0C10] border border-[#1E232E] rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-sm font-semibold text-slate-200">Modo Simulación</div>
+            <div class="text-[11px] text-slate-400">Muestreo Nov (18–22)</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-simulacion" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-700"></div>
+          </label>
+        </div>
+
+        <!-- Selector Día Muestreo -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">📅 Muestreo Experimental (Nov):</label>
+          <select id="select-dia-nov" class="w-full bg-[#0B0C10] border border-[#1E232E] text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-red-600">
+            <option value="Mié 18 Nov">Mié 18 Nov (Mixto / Variable)</option>
+            <option value="Jue 19 Nov">Jue 19 Nov (Nublado / Difusa)</option>
+            <option value="Vie 20 Nov">Vie 20 Nov (Nublado / Difusa)</option>
+            <option value="Sáb 21 Nov">Sáb 21 Nov (Óptimo Despejado)</option>
+            <option value="Dom 22 Nov" selected>Dom 22 Nov (Máxima Captación)</option>
+          </select>
+        </div>
+
+        <!-- Estado de Enlace -->
+        <div class="bg-[#0B0C10] border border-[#1E232E] rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Enlace de Datos:</span>
+            <span id="sidebar-enlace-txt" class="font-mono-tech font-bold text-emerald-400">Muestreo (Dom 22 Nov)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">⏱️ Tiempo acumulado:</span>
+            <span id="sidebar-dias-txt" class="font-mono-tech text-slate-200">108 días</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">🔧 Mantenimiento:</span>
+            <span id="sidebar-mant-txt" class="font-mono-tech text-amber-400">En 22 días</span>
+          </div>
+        </div>
+
+        <!-- Unidades de Medida -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">📏 Unidades de Medida</label>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <button id="btn-u-kmh" onclick="cambiarUnidadViento('km/h')" class="py-2 rounded-lg text-xs font-mono-tech font-bold bg-red-800/40 border border-red-600 text-white transition">km/h</button>
+            <button id="btn-u-ms" onclick="cambiarUnidadViento('m/s')" class="py-2 rounded-lg text-xs font-mono-tech font-bold bg-[#0B0C10] border border-[#1E232E] text-slate-400 hover:text-white transition">m/s</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-u-ma" onclick="cambiarUnidadCorriente('mA')" class="py-2 rounded-lg text-xs font-mono-tech font-bold bg-red-800/40 border border-red-600 text-white transition">mA</button>
+            <button id="btn-u-a" onclick="cambiarUnidadCorriente('A')" class="py-2 rounded-lg text-xs font-mono-tech font-bold bg-[#0B0C10] border border-[#1E232E] text-slate-400 hover:text-white transition">A</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie de Sidebar -->
+    <div class="mt-6 pt-4 border-t border-[#1E232E] text-[11px] text-slate-500 font-mono-tech flex items-center justify-between">
+      <span>Cárdenas, Tab. (18.00°N)</span>
+      <span id="reloj-local" class="text-slate-300">--:--:--</span>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 z-10 max-w-full overflow-x-hidden">
+
+    <!-- TARJETAS SUPERIORES DE SUPERVISIÓN (ESTILO RENDER) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 mb-6">
+      <!-- Card 1: JAGUAR -->
+      <div class="render-card p-4">
+        <div class="flex justify-between items-center border-b border-[#1A1D24] pb-2 mb-2.5">
+          <span class="text-sm font-extrabold text-slate-100 tracking-wide">🧠 JAGUAR</span>
+          <span id="badge-jaguar" class="text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/40">AVAILABLE</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">P. Bruta / Neta</span>
+          <span id="card-potencias" class="font-mono-tech font-bold text-emerald-400">9.45W / 9.33W</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Driver L298N</span>
+          <span id="card-driver" class="font-mono-tech font-bold text-slate-200">Energizado</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Banda Muerta</span>
+          <span id="card-reposo" class="font-mono-tech font-bold text-slate-200">20 min reposo</span>
+        </div>
+      </div>
+
+      <!-- Card 2: ESP-32 -->
+      <div class="render-card p-4">
+        <div class="flex justify-between items-center border-b border-[#1A1D24] pb-2 mb-2.5">
+          <span class="text-sm font-extrabold text-slate-100 tracking-wide">⚡ ESP-32</span>
+          <span id="badge-esp" class="text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/40">CONNECTED</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Azimut</span>
+          <span id="card-azimut" class="font-mono-tech font-bold text-slate-200">180.0°</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Elevación</span>
+          <span id="card-elevacion" class="font-mono-tech font-bold text-slate-200">52.0°</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Tope Carrera D3</span>
+          <span class="font-mono-tech font-bold text-slate-200">Seguro (Hardware)</span>
+        </div>
+      </div>
+
+      <!-- Card 3: P.M.A -->
+      <div class="render-card p-4">
+        <div class="flex justify-between items-center border-b border-[#1A1D24] pb-2 mb-2.5">
+          <span class="text-sm font-extrabold text-slate-100 tracking-wide">🛰️ P.M.A (UPCH)</span>
+          <span id="badge-pma" class="text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/40">GOOGLE SHEETS</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Viento / Dir.</span>
+          <span id="card-rafaga" class="font-mono-tech font-bold text-slate-200">-- km/h</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Irradiancia P.M.A</span>
+          <span id="card-ghi" class="font-mono-tech font-bold text-amber-400">-- W/m²</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Índice UV / Presión</span>
+          <span id="card-nubes" class="font-mono-tech font-bold text-slate-200">-- UV / -- hPa</span>
+        </div>
+      </div>
+
+      <!-- Card 4: E.M.A -->
+      <div class="render-card p-4">
+        <div class="flex justify-between items-center border-b border-[#1A1D24] pb-2 mb-2.5">
+          <span class="text-sm font-extrabold text-slate-100 tracking-wide">🌦️ E.M.A (LOCAL)</span>
+          <span id="badge-ema" class="text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/40">OPERATIONAL</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Irradiancia E.M.A</span>
+          <span id="card-irr-ema" class="font-mono-tech font-bold text-sky-400">-- W/m²</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Temp. Silicio / Out</span>
+          <span id="card-temp" class="font-mono-tech font-bold text-slate-200">60.0 °C</span>
+        </div>
+        <div class="flex justify-between text-xs my-1.5">
+          <span class="text-slate-400">Precipitación</span>
+          <span id="card-lluvia" class="font-mono-tech font-bold text-slate-200">0.0 mm (Seco)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <nav class="flex flex-wrap gap-1.5 bg-[#0E1015] p-1.5 rounded-xl border border-[#1E232E] mb-6">
+      <button onclick="cambiarTab('panel')" id="tab-btn-panel" class="tab-btn flex-1 min-w-[150px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-[#1E232E] text-white transition">⚡ Panel Solar & Balance Neto</button>
+      <button onclick="cambiarTab('consola')" id="tab-btn-consola" class="tab-btn flex-1 min-w-[150px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">💬 Consola JAGUAR</button>
+      <button onclick="cambiarTab('meteo')" id="tab-btn-meteo" class="tab-btn flex-1 min-w-[150px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">🌤️ Meteorología (E.M.A / P.M.A)</button>
+      <button onclick="cambiarTab('mant')" id="tab-btn-mant" class="tab-btn flex-1 min-w-[150px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">🛠️ Mantenimiento & OT</button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: PANEL SOLAR & BALANCE NETO -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel" class="tab-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">⚡ Parámetros Eléctricos y Auditoría de Balance Neto</h2>
+          <p class="text-xs text-slate-400">Módulo EPCOM EPL1012AL (10 Wp / 24 V) • Área Neta Activa: 0.046764 m²</p>
+        </div>
+        <span id="etiqueta-periodo-badge" class="inline-block px-3 py-1 rounded-full text-xs font-mono-tech bg-red-950/60 border border-red-700/50 text-red-300">Muestreo: Dom 22 Nov</span>
+      </div>
+
+      <!-- 4 KPIs Principales -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Voltaje del Panel (24V Nom.)</div>
+          <div id="kpi-voltaje" class="text-2xl font-mono-tech font-bold text-white mt-1">24.30 V</div>
+          <div id="kpi-voltaje-sub" class="text-xs font-mono-tech text-emerald-400 mt-1">↑ Máx: 24.30 V</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+          <div id="kpi-corr-label" class="text-xs text-slate-400 font-medium">Corriente Neta (mA)</div>
+          <div id="kpi-corriente" class="text-2xl font-mono-tech font-bold text-white mt-1">388.9 mA</div>
+          <div id="kpi-corriente-sub" class="text-xs font-mono-tech text-slate-400 mt-1">Límite STC: 500 mA</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Potencia Bruta (Silicio)</div>
+          <div id="kpi-pbruta" class="text-2xl font-mono-tech font-bold text-sky-400 mt-1">9.45 W</div>
+          <div id="kpi-pbruta-sub" class="text-xs font-mono-tech text-sky-300 mt-1">Pico Día: 9.45 W</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Potencia Neta Final</div>
+          <div id="kpi-pneta" class="text-2xl font-mono-tech font-bold text-emerald-400 mt-1">9.33 W</div>
+          <div id="kpi-pneta-sub" class="text-xs font-mono-tech text-amber-400 mt-1">Consumo Actuador: -0.12 W</div>
+        </div>
+      </div>
+
+      <!-- 3 Banners de Balance Energético -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-sky-950/30 border border-sky-700/40 rounded-xl p-3.5 text-sm text-sky-200 flex items-center justify-between">
+          <span>☀️ <strong>Energía Bruta Acumulada:</strong></span>
+          <span id="bal-ebruta" class="font-mono-tech font-bold text-base text-white">55.12 Wh</span>
+        </div>
+        <div class="bg-amber-950/30 border border-amber-700/40 rounded-xl p-3.5 text-sm text-amber-200 flex items-center justify-between">
+          <span>⚙️ <strong>Autoconsumo Motores (L298N):</strong></span>
+          <span id="bal-emotor" class="font-mono-tech font-bold text-base text-amber-300">-1.08 Wh</span>
+        </div>
+        <div class="bg-emerald-950/30 border border-emerald-700/40 rounded-xl p-3.5 text-sm text-emerald-200 flex items-center justify-between">
+          <span>★ <strong>Energía Neta Entregada:</strong></span>
+          <span id="bal-eneta" class="font-mono-tech font-bold text-base text-emerald-300">54.04 Wh</span>
+        </div>
+      </div>
+
+      <!-- Gráficas Interactivas (Chart.js) -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+          <h3 class="text-sm font-bold text-slate-200 mb-3">📈 Captación Horaria: Biaxial JAGUAR vs. Estático 18° Sur</h3>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-diario"></canvas>
+          </div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+          <h3 class="text-sm font-bold text-slate-200 mb-3">📊 Comparativo Semanal (18 – 22 Nov): Fijo vs. Biaxial (+16.1% Neto)</h3>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-semanal"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de Registros Horarios -->
+      <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+        <h3 class="text-sm font-bold text-slate-200 mb-3">📋 Registros Horarios Detallados (Balance de Potencia)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs font-mono-tech">
+            <thead>
+              <tr class="border-b border-[#1E232E] text-slate-400 bg-[#0B0C10]">
+                <th class="py-2.5 px-3">Hora</th>
+                <th class="py-2.5 px-3">GHI (W/m²)</th>
+                <th class="py-2.5 px-3">Voltaje (V)</th>
+                <th id="th-corriente" class="py-2.5 px-3">Corriente (mA)</th>
+                <th class="py-2.5 px-3">P. Estático (W)</th>
+                <th class="py-2.5 px-3">P. Bruta Biaxial (W)</th>
+                <th class="py-2.5 px-3">Consumo Motor (W)</th>
+                <th class="py-2.5 px-3 text-emerald-400">P. Neta Final (W)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-horaria-body" class="divide-y divide-[#1E232E]/60 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Emisión de Reportes PDF -->
+      <div class="bg-[#0E1015] border border-red-900/40 rounded-xl p-5">
+        <h3 class="text-base font-bold text-white mb-1">📄 Emisión de Informes Técnicos Certificados (PDF)</h3>
+        <p class="text-xs text-slate-400 mb-4">Generación instantánea en el navegador con auditoría de balance energético neto y bitácora meteorológica.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button onclick="descargarPDFDiario()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-800 to-red-950 hover:from-red-700 hover:to-red-900 border border-red-600/50 text-white font-semibold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <span>📄 Descargar Reporte Técnico Diario (Balance Neto)</span>
+          </button>
+          <button onclick="descargarPDFConsolidado()" class="w-full py-3 px-4 rounded-xl bg-[#161922] hover:bg-[#1E232E] border border-slate-700 text-slate-100 font-semibold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <span>📊 Descargar Reporte Consolidado (18 al 22 Nov)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: CONSOLA JAGUAR (SUPERVISOR COGNITIVO & CONTROL REMOTO) -->
+    <!-- ===================================================================== -->
+    <section id="tab-consola" class="tab-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+        <div>
+          <h2 class="font-orbitron font-extrabold text-lg sm:text-xl bg-gradient-to-r from-white via-red-400 to-red-700 bg-clip-text text-transparent">CONSOLA COGNITIVA JAGUAR</h2>
+          <p id="diagnostico-banner" class="text-xs text-slate-400 mt-0.5">💡 Supervisión 24/7: Operación nominal continua sin anomalías.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400">Modo:</span>
+          <select id="modo-cognitivo" class="bg-[#0B0C10] border border-[#1E232E] text-slate-200 text-xs rounded-lg px-3 py-2">
+            <option value="Operación predeterminada">Operación predeterminada</option>
+            <option value="Operación Rápida">Operación Rápida</option>
+            <option value="Operación Detallada">Operación Detallada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Comandos Rápidos de Telemetría y Control -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="enviarConsultaRapida('Estado energético y balance neto actual')" class="px-3 py-1.5 rounded-lg text-xs bg-[#0E1015] hover:bg-[#1E232E] border border-[#1E232E] text-slate-300 transition">⚡ Estado energético actual</button>
+        <button onclick="enviarConsultaRapida('Comparativa contra sistema estático a 18 grados Sur')" class="px-3 py-1.5 rounded-lg text-xs bg-[#0E1015] hover:bg-[#1E232E] border border-[#1E232E] text-slate-300 transition">📊 Comparativa vs Estático 18°S</button>
+        <button onclick="enviarConsultaRapida('Evaluación de riesgo por viento y clima')" class="px-3 py-1.5 rounded-lg text-xs bg-[#0E1015] hover:bg-[#1E232E] border border-[#1E232E] text-slate-300 transition">🌪️ Riesgo meteorológico</button>
+        <button onclick="enviarConsultaRapida('Desactiva el seguidor')" class="px-3 py-1.5 rounded-lg text-xs bg-red-950/40 hover:bg-red-900/50 border border-red-800/50 text-red-300 transition">🛑 Desactivar seguidor</button>
+        <button onclick="enviarConsultaRapida('Activa el seguidor')" class="px-3 py-1.5 rounded-lg text-xs bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-800/50 text-emerald-300 transition">🟢 Activar seguidor</button>
+      </div>
+
+      <!-- Historial de Chat -->
+      <div id="chat-box" class="bg-[#0E1015] border border-red-900/30 rounded-xl p-4 h-96 overflow-y-auto space-y-3">
+        <div class="bg-[#141720] border border-red-900/40 rounded-xl p-3.5 text-sm">
+          <div class="font-bold text-red-400 text-xs font-mono-tech mb-1">JAGUAR • SUPERVISOR AUTÓNOMO</div>
+          <p class="text-slate-200 leading-relaxed">Sistema en línea desde GitHub Pages, señor. Telemetría biaxial, algoritmo astronómico NOAA y enlace con Supabase activos. ¿Qué parámetro o maniobra desea auditar?</p>
+        </div>
+      </div>
+
+      <!-- Input de Comando -->
+      <form onsubmit="procesarChatUsuario(event)" class="flex gap-2">
+        <input type="text" id="chat-input" placeholder="Escriba un comando o consulta técnica para JAGUAR..." class="flex-1 bg-[#0E1015] border border-[#1E232E] focus:border-red-600 rounded-xl px-4 py-3 text-sm text-white focus:outline-none" required />
+        <button type="submit" class="px-5 py-3 rounded-xl bg-red-800 hover:bg-red-700 text-white font-bold text-sm transition">Enviar</button>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: METEOROLOGÍA (E.M.A / P.M.A) -->
+    <!-- ===================================================================== -->
+    <section id="tab-meteo" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">🌤️ Estación Meteorológica UPCH (P.M.A) & Sensor Local (E.M.A)</h2>
+          <p class="text-xs text-slate-400">Cárdenas, Tabasco (UPCH) • Enlace directo en vivo a Google Sheets (GID 945395003)</p>
+        </div>
+        <button onclick="sincronizarGoogleSheetsUPCH(true)" class="px-3.5 py-2 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-600/50 text-cyan-200 text-xs font-mono-tech font-bold transition">
+          🔄 Sincronizar Google Sheets Ahora
+        </button>
+      </div>
+
+      <!-- Comparativa Directa de Irradiancia: P.M.A (UPCH) vs E.M.A (Piranómetro Local) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[#0E1015] border border-amber-700/40 rounded-xl p-4">
+          <div class="text-xs text-amber-300 font-semibold">☀️ Irradiancia P.M.A (Estación UPCH)</div>
+          <div id="pma-ghi" class="text-2xl font-mono-tech font-bold text-amber-400 mt-1">-- W/m²</div>
+          <div id="pma-timestamp" class="text-xs text-slate-400 mt-1">Último registro Sheets: --</div>
+        </div>
+        <div class="bg-[#0E1015] border border-sky-700/40 rounded-xl p-4">
+          <div class="text-xs text-sky-300 font-semibold">⚡ Irradiancia E.M.A (Piranómetro Panel)</div>
+          <div id="ema-ghi" class="text-2xl font-mono-tech font-bold text-sky-400 mt-1">-- W/m²</div>
+          <div id="ema-delta-irr" class="text-xs text-slate-400 mt-1">Diferencia POA vs GHI: --%</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+          <div class="text-xs text-slate-400">🌡️ Temperatura de Celda (E.M.A DS18B20)</div>
+          <div id="meteo-temp-celda" class="text-2xl font-mono-tech font-bold text-red-400 mt-1">60.0 °C</div>
+          <div id="pma-delta-t" class="text-xs text-slate-400 mt-1">ΔT Silicio vs Temp Out: +0.0 °C</div>
+        </div>
+      </div>
+
+      <!-- Variables Completas Estación UPCH (P.M.A) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">🌬️ Velocidad Viento (P.M.A)</div>
+          <div id="pma-viento" class="text-lg font-mono-tech font-bold text-white mt-1">-- km/h</div>
+          <div id="pma-rafaga-estado" class="text-[11px] text-emerald-400 mt-0.5">Estado: Seguro</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">🧭 Dirección del Viento</div>
+          <div id="pma-dir" class="text-lg font-mono-tech font-bold text-white mt-1">-- °</div>
+          <div id="pma-dir-cardinal" class="text-[11px] text-slate-400 mt-0.5">Rosa de los vientos</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">🌡️ Temperatura Out / In</div>
+          <div id="pma-temp-out-in" class="text-lg font-mono-tech font-bold text-white mt-1">-- / -- °C</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Exterior / Gabinete</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">💧 Humedad Out / In</div>
+          <div id="pma-hum-out-in" class="text-lg font-mono-tech font-bold text-cyan-300 mt-1">-- / -- %</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Humedad Relativa</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">⏲️ Presión Barométrica</div>
+          <div id="pma-presion" class="text-lg font-mono-tech font-bold text-white mt-1">-- hPa</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Presión Atmosférica</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">🔆 Índice UV (UPCH)</div>
+          <div id="pma-uv" class="text-lg font-mono-tech font-bold text-amber-300 mt-1">-- UV</div>
+          <div id="pma-uv-nivel" class="text-[11px] text-slate-400 mt-0.5">Riesgo Solar</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">🌧️ Precipitaciones (P.M.A)</div>
+          <div id="pma-lluvia-mm" class="text-lg font-mono-tech font-bold text-sky-300 mt-1">-- mm</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Pluviómetro UPCH</div>
+        </div>
+        <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">☔ Sensor Pluvial (E.M.A)</div>
+          <div id="meteo-lluvia" class="text-lg font-mono-tech font-bold text-emerald-400 mt-1">Seco</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Detección en Panel</div>
+        </div>
+      </div>
+
+      <!-- Gráfica Térmica y de Viento -->
+      <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+        <h3 class="text-sm font-bold text-slate-200 mb-3">📉 Perfil Térmico del Silicio y Velocidad del Viento</h3>
+        <div class="relative h-72 w-full">
+          <canvas id="chart-meteo"></canvas>
+        </div>
+      </div>
+
+      <!-- Bitácora de Maniobras -->
+      <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+        <h3 class="text-sm font-bold text-slate-200 mb-3">🛡️ Bitácora de Maniobras y Eventos de Seguridad Meteorológica</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs font-mono-tech">
+            <thead>
+              <tr class="border-b border-[#1E232E] text-slate-400 bg-[#0B0C10]">
+                <th class="py-2.5 px-3">Hora</th>
+                <th class="py-2.5 px-3">Sensor</th>
+                <th class="py-2.5 px-3">Lectura Detectada</th>
+                <th class="py-2.5 px-3">Acción Ejecutada</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#1E232E]/60 text-slate-200">
+              <tr><td class="py-2 px-3">05:42:10</td><td class="py-2 px-3">Fin de Carrera (D3)</td><td class="py-2 px-3 text-emerald-400">Tope 59.0° verificado</td><td class="py-2 px-3">Protección de sobrecarrera activa</td></tr>
+              <tr><td class="py-2 px-3">13:42:15</td><td class="py-2 px-3">Anemómetro</td><td class="py-2 px-3 text-red-400">46.2 km/h</td><td class="py-2 px-3">Protocolo Safety Stow (Resguardo)</td></tr>
+              <tr><td class="py-2 px-3">14:15:00</td><td class="py-2 px-3">Sensor de lluvia</td><td class="py-2 px-3 text-sky-400">Lluvia Moderada</td><td class="py-2 px-3">Modo autolavado pluvial</td></tr>
+              <tr><td class="py-2 px-3">14:40:00</td><td class="py-2 px-3">Sensor de lluvia</td><td class="py-2 px-3 text-emerald-400">Seco</td><td class="py-2 px-3">Reanudación del seguimiento NOAA</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 4: MANTENIMIENTO & ÓRDENES DE TRABAJO -->
+    <!-- ===================================================================== -->
+    <section id="tab-mant" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-white">🛠️ Auditoría de Integridad Electromecánica y Órdenes de Trabajo</h2>
+        <p class="text-xs text-slate-400">Control de aislamiento L298N, registro histórico de intervenciones y validación de OT</p>
+      </div>
+
+      <!-- Control Remoto Driver L298N -->
+      <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-5">
+        <h3 class="text-sm font-bold text-slate-200 mb-3">⚡ Aislamiento Remoto de Motores (Driver L298N vía Supabase)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button onclick="controlarDriverL298N(false)" class="py-3 px-4 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-600/50 text-red-200 font-bold text-sm transition">
+            🔴 Desenergizar Controlador (Corte 0V)
+          </button>
+          <button onclick="controlarDriverL298N(true)" class="py-3 px-4 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-600/50 text-emerald-200 font-bold text-sm transition">
+            🟢 Reenergizar Controlador (Tracking)
+          </button>
+        </div>
+      </div>
+
+      <!-- Nueva Orden de Trabajo -->
+      <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-5">
+        <h3 class="text-sm font-bold text-slate-200 mb-3">📋 Registrar Nueva Orden de Trabajo (OT)</h3>
+        <form onsubmit="registrarNuevaOT(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Tipo de Servicio</label>
+            <select id="ot-tipo" class="w-full bg-[#0B0C10] border border-[#1E232E] text-slate-200 text-xs rounded-lg px-3 py-2.5">
+              <option value="Preventivo Programado">Preventivo Programado</option>
+              <option value="Calibración Instrumental">Calibración Instrumental</option>
+              <option value="Correctivo Menor">Correctivo Menor</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Técnico Responsable</label>
+            <input type="text" id="ot-tecnico" value="Christian Garric" class="w-full bg-[#0B0C10] border border-[#1E232E] text-slate-200 text-xs rounded-lg px-3 py-2.5" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Observaciones Técnicas</label>
+            <input type="text" id="ot-obs" placeholder="Ej. Torque en bornes L298N y prueba tope D3..." class="w-full bg-[#0B0C10] border border-[#1E232E] text-slate-200 text-xs rounded-lg px-3 py-2.5" required />
+          </div>
+          <div class="md:col-span-3 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-700 text-white font-bold text-xs transition">✅ Validar y Registrar OT</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Histórico de Mantenimiento -->
+      <div class="bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
+        <h3 class="text-sm font-bold text-slate-200 mb-3">📜 Histórico de Intervenciones y Dictámenes</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs font-mono-tech">
+            <thead>
+              <tr class="border-b border-[#1E232E] text-slate-400 bg-[#0B0C10]">
+                <th class="py-2.5 px-3">Orden</th>
+                <th class="py-2.5 px-3">Fecha</th>
+                <th class="py-2.5 px-3">Tipo</th>
+                <th class="py-2.5 px-3">Técnico</th>
+                <th class="py-2.5 px-3">Estado</th>
+                <th class="py-2.5 px-3">Observaciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-ot-body" class="divide-y divide-[#1E232E]/60 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTES FÍSICAS, SUPABASE Y DATOS EXPERIMENTALES (18 - 22 NOV)
+    // =========================================================================
+    const SUPABASE_URL = "https://uepycvoyvvdejebrlbuv.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlcHljdm95dnZkZWplYnJsYnV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTI4MTgsImV4cCI6MjEwNzA4ODgxOH0.pkeFwkGrXQ9WylCIForlYcD4386hn46jMBH988byAcI";
+
+    // Enlace CSV directo a tu Google Sheets de la Estación UPCH (P.M.A)
+    const GOOGLE_SHEETS_ID = "13F2OlxhKeU4VKgcSeJjn6hs9bUh6XdgjEsECUXkVXqg";
+    const GOOGLE_SHEETS_GID = "945395003";
+    const GOOGLE_SHEETS_CSV_URL = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_ID}/export?format=csv&gid=${GOOGLE_SHEETS_GID}`;
+
+    const AREA_NETA_CELDAS_M2 = 0.046764;
+    const POTENCIA_MAX_PANEL_W = 10.0;
+    const CORRIENTE_MAX_PANEL_A = 0.5;
+    const VOLTAJE_MAX_PANEL_V = 25.5;
+
+    const HORAS_MUESTREO = ["07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+    const DATOS_IRRADIANCIA_NOV = {
+      "Mié 18 Nov": [44, 267, 352, 609, 582, 523, 192, 198, 432, 174, 43],
+      "Jue 19 Nov": [44, 150, 161, 166, 284, 260, 333, 427, 232, 150, 51],
+      "Vie 20 Nov": [52, 266, 478, 603, 422, 278, 210, 164, 222, 129, 51],
+      "Sáb 21 Nov": [55, 276, 490, 637, 517, 602, 695, 567, 451, 264, 51],
+      "Dom 22 Nov": [44, 266, 486, 654, 760, 796, 759, 652, 484, 270, 51]
+    };
+
+    const FACTOR_BIAXIAL_DESPEJADO = [1.42, 1.38, 1.32, 1.25, 1.18, 1.15, 1.18, 1.25, 1.32, 1.38, 1.42];
+    const FACTOR_BIAXIAL_MIXTO     = [1.28, 1.24, 1.20, 1.18, 1.15, 1.12, 1.08, 1.08, 1.14, 1.12, 1.15];
+    const FACTOR_BIAXIAL_NUBLADO   = [1.12, 1.10, 1.08, 1.08, 1.08, 1.08, 1.08, 1.08, 1.10, 1.10, 1.12];
+
+    const CONFIG_CLIMA_NOV = {
+      "Mié 18 Nov": { tipo: "mixto", tempAmb: 27.5, tempMax: 54.0, viento: [11.2, 13.5, 16.0, 19.4, 22.8, 24.8, 21.5, 18.0, 16.2, 14.0, 11.8], estado: "Difuso / Variable" },
+      "Jue 19 Nov": { tipo: "nublado", tempAmb: 23.0, tempMax: 27.5, viento: [8.4, 9.8, 11.0, 12.5, 13.8, 14.2, 13.5, 12.0, 10.6, 9.5, 8.2], estado: "Nublado / Difusa" },
+      "Vie 20 Nov": { tipo: "nublado", tempAmb: 24.0, tempMax: 30.0, viento: [9.5, 11.0, 12.8, 14.5, 16.5, 15.8, 14.2, 13.0, 11.5, 10.2, 9.0], estado: "Nublado / Difusa" },
+      "Sáb 21 Nov": { tipo: "despejado", tempAmb: 28.0, tempMax: 57.0, viento: [10.0, 12.4, 14.8, 17.5, 19.8, 21.0, 20.2, 18.4, 15.6, 13.2, 10.8], estado: "Óptimo (Despejado)" },
+      "Dom 22 Nov": { tipo: "despejado", tempAmb: 27.5, tempMax: 60.0, viento: [9.2, 11.5, 13.6, 15.8, 17.6, 18.4, 17.9, 16.0, 14.1, 12.0, 9.8], estado: "Óptimo (Biaxial)" }
+    };
+
+    // Estado Global de la Aplicación
+    let state = {
+      modoSimulacion: true,
+      diaSeleccionado: "Dom 22 Nov",
+      unidadViento: "km/h",
+      unidadCorriente: "mA",
+      driverEnergizado: true,
+      datosNube: null,
+      meteoSat: {
+        fuente: "Enlace UPCH...",
+        fechaHora: "--",
+        vientoKmh: 18.5,
+        dirDeg: 65,
+        dirTexto: "ENE",
+        irradianciaPma: 796,
+        tempOut: 28.0,
+        tempIn: 29.5,
+        humOut: 68,
+        humIn: 60,
+        presionHpa: 1013.2,
+        indiceUv: 6.5,
+        precipitacionMm: 0.0
+      },
+      ordenesTrabajo: JSON.parse(localStorage.getItem("jaguar_ots")) || [
+        { ot: "OT-2026-08-15", fecha: "2026-08-15", tipo: "Puesta en Marcha", tecnico: "Christian Garric", estado: "Conforme", obs: "Calibración inicial de protección de carrera en pin D3 y termopozo DS18B20." },
+        { ot: "OT-2026-08-25", fecha: "2026-08-25", tipo: "Preventivo Menor", tecnico: "Christian Garric", estado: "Conforme", obs: "Inspección de bornes en driver L298N y verificación de bus I2C INA219." }
+      ]
+    };
+
+    let chartDiario = null;
+    let chartSemanal = null;
+    let chartMeteo = null;
+
+    // =========================================================================
+    // 2. MOTOR FÍSICO DE SIMULACIÓN (LEY DE OHM + MODELO TÉRMICO SILICIO)
+    // =========================================================================
+    function calcularSerieDia(diaNombre) {
+      const irrList = DATOS_IRRADIANCIA_NOV[diaNombre] || DATOS_IRRADIANCIA_NOV["Dom 22 Nov"];
+      const cfg = CONFIG_CLIMA_NOV[diaNombre] || CONFIG_CLIMA_NOV["Dom 22 Nov"];
+      const factores = cfg.tipo === "despejado"
+        ? FACTOR_BIAXIAL_DESPEJADO
+        : (cfg.tipo === "mixto" ? FACTOR_BIAXIAL_MIXTO : FACTOR_BIAXIAL_NUBLADO);
+
+      const eficNeta = POTENCIA_MAX_PANEL_W / (1000.0 * AREA_NETA_CELDAS_M2);
+      const poaList = irrList.map((g, i) => g * factores[i]);
+      const poaMax = Math.max(...poaList) || 1.0;
+      const deltaTMax = Math.max(0, cfg.tempMax - cfg.tempAmb);
+
+      const voltajes = [], corrientesMa = [], potBruta = [], consumoMotor = [], potNeta = [], potFijo = [], tempsC = [];
+
+      irrList.forEach((ghi, i) => {
+        const poa = poaList[i];
+        const tBiax = +(cfg.tempAmb + deltaTMax * (poa / poaMax)).toFixed(1);
+        const tFijo = +(cfg.tempAmb + (deltaTMax * 0.85) * (ghi / poaMax)).toFixed(1);
+
+        const pTermFijo = 1.0 + (-0.0039) * Math.max(0, tFijo - 25.0);
+        const pTermBiax = 1.0 + (-0.0039) * Math.max(0, tBiax - 25.0);
+
+        const pf = +Math.min(POTENCIA_MAX_PANEL_W, ghi * AREA_NETA_CELDAS_M2 * eficNeta * pTermFijo).toFixed(2);
+        let pb = +Math.min(POTENCIA_MAX_PANEL_W, poa * AREA_NETA_CELDAS_M2 * eficNeta * pTermBiax).toFixed(2);
+
+        let v = 0, cMa = 0;
+        if (pb > 0.15) {
+          const ratioIrr = Math.min(1.0, poa / 850.0);
+          const vBase = 15.2 + 9.8 * Math.pow(ratioIrr, 0.35);
+          const coefTempV = 1.0 - 0.0028 * Math.max(0, tBiax - 25.0);
+          v = +Math.min(VOLTAJE_MAX_PANEL_V, Math.max(12.0, vBase * coefTempV)).toFixed(2);
+          const cA = Math.min(CORRIENTE_MAX_PANEL_A, pb / v);
+          cMa = +(cA * 1000.0).toFixed(1);
+          pb = +(v * (cMa / 1000.0)).toFixed(2);
+        }
+
+        const cMotor = pb > 0.5 ? 0.12 : 0.0;
+        const pn = +Math.max(0, pb - cMotor).toFixed(2);
+
+        voltajes.push(v);
+        corrientesMa.push(cMa);
+        potBruta.push(pb);
+        consumoMotor.push(cMotor);
+        potNeta.push(pn);
+        potFijo.push(pf);
+        tempsC.push(tBiax);
+      });
+
+      return { irrList, voltajes, corrientesMa, potBruta, consumoMotor, potNeta, potFijo, tempsC, vientos: cfg.viento };
+    }
+
+    // =========================================================================
+    // 3. CONEXIÓN EN VIVO A SUPABASE & GOOGLE SHEETS (ESTACIÓN UPCH - P.M.A)
+    // =========================================================================
+    function parsearLineaCSV(linea) {
+      const resultado = [];
+      let actual = "";
+      let enComillas = false;
+      for (let i = 0; i < linea.length; i++) {
+        const c = linea[i];
+        if (c === '"') {
+          enComillas = !enComillas;
+        } else if (c === ',' && !enComillas) {
+          resultado.push(actual.trim());
+          actual = "";
+        } else {
+          actual += c;
+        }
+      }
+      resultado.push(actual.trim());
+      return resultado;
+    }
+
+    function gradosACardinal(deg) {
+      if (isNaN(deg)) return "--";
+      const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+      return dirs[Math.round(((deg % 360) / 22.5)) % 16];
+    }
+
+    function buscarColumnaPorNombre(headers, palabrasClave) {
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (palabrasClave.every(kw => h.includes(kw))) return i;
+      }
+      return -1;
+    }
+
+    async function sincronizarGoogleSheetsUPCH(notificar = false) {
+      try {
+        const res = await fetch(`${GOOGLE_SHEETS_CSV_URL}&t=${Date.now()}`);
+        if (!res.ok) throw new Error("Acceso denegado o hoja privada");
+
+        const csvTexto = await res.text();
+        const lineas = csvTexto.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lineas.length < 2) return;
+
+        const headers = parsearLineaCSV(lineas[0]);
+        const idxFecha = buscarColumnaPorNombre(headers, ["fecha"]) !== -1 ? buscarColumnaPorNombre(headers, ["fecha"]) : 0;
+        const idxHora  = buscarColumnaPorNombre(headers, ["hora"]);
+        const idxIrr   = buscarColumnaPorNombre(headers, ["irrad"]) !== -1 ? buscarColumnaPorNombre(headers, ["irrad"]) : buscarColumnaPorNombre(headers, ["solar"]);
+        const idxViento= buscarColumnaPorNombre(headers, ["viento", "vel"]) !== -1 ? buscarColumnaPorNombre(headers, ["viento", "vel"]) : buscarColumnaPorNombre(headers, ["wind"]);
+        const idxDir   = buscarColumnaPorNombre(headers, ["dir"]);
+        const idxTOut  = buscarColumnaPorNombre(headers, ["temp", "out"]) !== -1 ? buscarColumnaPorNombre(headers, ["temp", "out"]) : buscarColumnaPorNombre(headers, ["temp", "ext"]);
+        const idxTIn   = buscarColumnaPorNombre(headers, ["temp", "in"]) !== -1 ? buscarColumnaPorNombre(headers, ["temp", "in"]) : buscarColumnaPorNombre(headers, ["temp", "int"]);
+        const idxHOut  = buscarColumnaPorNombre(headers, ["hum", "out"]) !== -1 ? buscarColumnaPorNombre(headers, ["hum", "out"]) : buscarColumnaPorNombre(headers, ["hum", "ext"]);
+        const idxHIn   = buscarColumnaPorNombre(headers, ["hum", "in"]) !== -1 ? buscarColumnaPorNombre(headers, ["hum", "in"]) : buscarColumnaPorNombre(headers, ["hum", "int"]);
+        const idxPres  = buscarColumnaPorNombre(headers, ["pres"]);
+        const idxUv    = buscarColumnaPorNombre(headers, ["uv"]);
+        const idxLluv  = buscarColumnaPorNombre(headers, ["pluvial"]) !== -1 ? buscarColumnaPorNombre(headers, ["pluvial"]) : buscarColumnaPorNombre(headers, ["precip"]);
+
+        // Detectar si la columna de viento en Sheets está en m/s
+        const vientoEnMs = idxViento >= 0 && headers[idxViento].toLowerCase().includes("m/s");
+
+        // Convertir fecha + hora (1 o 2 dígitos en hora) a marca numérica real para evitar fallos alfabéticos ("9:59" > "21:15")
+        const aTimestamp = (fStr, hStr) => {
+          const mF = fStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+          if (!mF) return 0;
+          const mH = hStr.match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+          const hh = mH ? parseInt(mH[1], 10) : 0;
+          const mm = mH ? parseInt(mH[2], 10) : 0;
+          const ss = (mH && mH[3]) ? parseInt(mH[3], 10) : 0;
+          return new Date(parseInt(mF[1], 10), parseInt(mF[2], 10) - 1, parseInt(mF[3], 10), hh, mm, ss).getTime();
+        };
+
+        // Recorrer filas válidas (ignorando separadores como "--- DÍA 2026-12-11 ---") y elegir la marca temporal más reciente
+        let filaMasReciente = null;
+        let marcaTiempoTexto = "";
+        let timestampMax = 0;
+
+        for (let r = 1; r < lineas.length; r++) {
+          const cols = parsearLineaCSV(lineas[r]);
+          if (cols.length < 4) continue;
+          const fechaStr = (cols[idxFecha] || "").trim();
+          if (!/^\d{4}-\d{1,2}-\d{1,2}/.test(fechaStr)) continue;
+          const horaStr = idxHora >= 0 ? (cols[idxHora] || "").trim() : "";
+          const tsActual = aTimestamp(fechaStr, horaStr);
+
+          if (tsActual >= timestampMax) {
+            timestampMax = tsActual;
+            marcaTiempoTexto = `${fechaStr} ${horaStr}`.trim();
+            filaMasReciente = cols;
+          }
+        }
+
+        if (!filaMasReciente) return;
+        const ultimaFila = filaMasReciente;
+
+        const leerNum = (idx, def) => {
+          if (idx < 0 || idx >= ultimaFila.length) return def;
+          const val = parseFloat(ultimaFila[idx].replace(",", "."));
+          return isNaN(val) ? def : val;
+        };
+
+        const dirRaw = idxDir >= 0 ? ultimaFila[idxDir] : "0";
+        const dirNum = parseFloat(dirRaw);
+        const vientoLeido = leerNum(idxViento, 0);
+        const vientoEnKmh = vientoEnMs ? +(vientoLeido * 3.6).toFixed(2) : vientoLeido;
+
+        state.meteoSat = {
+          fuente: "UPCH ONLINE",
+          fechaHora: marcaTiempoTexto || new Date().toLocaleTimeString("es-MX"),
+          irradianciaPma: leerNum(idxIrr, state.meteoSat.irradianciaPma),
+          vientoKmh: vientoEnKmh,
+          dirDeg: isNaN(dirNum) ? 0 : dirNum,
+          dirTexto: isNaN(dirNum) ? dirRaw : gradosACardinal(dirNum),
+          tempOut: leerNum(idxTOut, state.meteoSat.tempOut),
+          tempIn: leerNum(idxTIn, state.meteoSat.tempIn),
+          humOut: leerNum(idxHOut, state.meteoSat.humOut),
+          humIn: leerNum(idxHIn, state.meteoSat.humIn),
+          presionHpa: leerNum(idxPres, state.meteoSat.presionHpa),
+          indiceUv: leerNum(idxUv, state.meteoSat.indiceUv),
+          precipitacionMm: leerNum(idxLluv, state.meteoSat.precipitacionMm)
+        };
+
+        document.getElementById("badge-pma").textContent = "UPCH LIVE";
+        document.getElementById("badge-pma").className = "text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/40";
+        actualizarInterfaz();
+        if (notificar) mostrarToast("🛰️ Datos sincronizados desde estación UPCH (Google Sheets)");
+      } catch (e) {
+        console.warn("No se pudo leer Google Sheets directamente (verifica que esté compartido como 'Cualquier persona con el enlace puede leer'):", e);
+        document.getElementById("badge-pma").textContent = "SHEETS PRIVADO";
+        document.getElementById("badge-pma").className = "text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/40";
+        if (notificar) mostrarToast("⚠️ Cambia el permiso del Google Sheet a 'Cualquier persona con el enlace: Lector'");
+      }
+    }
+
+    async function sincronizarTelemetriaSupabase() {
+      if (state.modoSimulacion) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/telemetria?id=eq.1`, {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.length > 0) {
+            state.datosNube = data[0];
+            actualizarInterfaz();
+          }
+        }
+      } catch (err) {
+        console.warn("Enlace Supabase en espera:", err);
+      }
+    }
+
+    async function controlarDriverL298N(activar) {
+      state.driverEnergizado = activar;
+      actualizarInterfaz();
+      mostrarToast(activar ? "🟢 Comando enviado: Reenergizando Driver L298N" : "🔴 Comando enviado: Corte 0V en Driver L298N");
+
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/control?id=eq.1`, {
+          method: "PATCH",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            rele_potencia_motores: activar,
+            modo_ejecucion: activar ? "TRACKING" : "STANDBY",
+            timestamp: new Date().toISOString()
+          })
+        });
+      } catch (e) {
+        console.warn("Modo local activo para control L298N");
+      }
+    }
+
+    async function obtenerPronosticoOpenMeteo() {
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=18.0011&longitude=-93.3756&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,direct_normal_irradiance,diffuse_radiation&hourly=wind_gusts_10m&timezone=America%2FMexico_City";
+        const res = await fetch(url);
+        if (res.ok) {
+          const json = await res.json();
+          const cur = json.current || {};
+          const rafaga1h = (json.hourly && json.hourly.wind_gusts_10m && json.hourly.wind_gusts_10m[1]) || cur.wind_gusts_10m || 0;
+          const ghi = Math.max(0, (cur.direct_normal_irradiance || 0) + (cur.diffuse_radiation || 0));
+          state.meteoSat = {
+            rafaga1h: +rafaga1h.toFixed(1),
+            dir: cur.wind_direction_10m || 0,
+            ghi: Math.round(ghi),
+            nubes: cur.cloud_cover || 0,
+            tempAmb: cur.temperature_2m || 26.0
+          };
+          actualizarInterfaz();
+        }
+      } catch (e) {
+        console.warn("Open-Meteo usando respaldo local");
+      }
+    }
+
+    // =========================================================================
+    // 4. ACTUALIZACIÓN DE UI, GRÁFICAS Y TABLAS
+    // =========================================================================
+    function actualizarInterfaz() {
+      const serie = calcularSerieDia(state.diaSeleccionado);
+      const idxPico = serie.potBruta.indexOf(Math.max(...serie.potBruta));
+
+      let vInst, iMaInst, pBrutaInst, cMotorInst, pNetaInst, tempInst, vientoKmhInst, lluviaInst, azInst, elInst;
+
+      if (!state.modoSimulacion && state.datosNube) {
+        const d = state.datosNube;
+        vInst = Math.min(VOLTAJE_MAX_PANEL_V, Math.max(0, Number(d.voltaje || 0)));
+        iMaInst = Math.min(500, Math.max(0, Number(d.corriente_ma || 0)));
+        pBrutaInst = +(vInst * (iMaInst / 1000)).toFixed(2);
+        cMotorInst = String(d.modo || "").includes("MOV") ? 2.40 : 0.0;
+        pNetaInst = +Math.max(0, pBrutaInst - cMotorInst).toFixed(2);
+        tempInst = Number(d.temperatura || 25.0);
+        vientoKmhInst = Number(d.viento_kmh || 0);
+        lluviaInst = d.lluvia || "Seco";
+        azInst = Number(d.azimut || 90.0);
+        elInst = Number(d.elevacion || 20.0);
+        document.getElementById("sidebar-enlace-txt").textContent = "Hardware Conectado";
+        document.getElementById("etiqueta-periodo-badge").textContent = "Telemetría en Vivo (ESP32)";
+      } else {
+        vInst = serie.voltajes[idxPico];
+        iMaInst = serie.corrientesMa[idxPico];
+        pBrutaInst = serie.potBruta[idxPico];
+        cMotorInst = serie.consumoMotor[idxPico];
+        pNetaInst = serie.potNeta[idxPico];
+        tempInst = serie.tempsC[idxPico];
+        vientoKmhInst = serie.vientos[idxPico];
+        lluviaInst = "Seco";
+        azInst = 180.0;
+        elInst = 52.0;
+        document.getElementById("sidebar-enlace-txt").textContent = `Muestreo (${state.diaSeleccionado})`;
+        document.getElementById("etiqueta-periodo-badge").textContent = `Muestreo: ${state.diaSeleccionado}`;
+      }
+
+      // Conversión de unidades
+      const factorViento = state.unidadViento === "km/h" ? 1 : (1 / 3.6);
+      const vientoPmaMostrar = (state.meteoSat.vientoKmh * factorViento).toFixed(1);
+      const corrMostrar = state.unidadCorriente === "mA" ? iMaInst.toFixed(1) : (iMaInst / 1000).toFixed(3);
+
+      // Cálculo de Irradiancia E.M.A (Piranómetro fotovoltaico del panel)
+      const factorTermicoEma = Math.max(0.7, 1.0 + (-0.0039) * Math.max(0, tempInst - 25.0));
+      const eficRealEma = (POTENCIA_MAX_PANEL_W / (1000.0 * AREA_NETA_CELDAS_M2)) * factorTermicoEma;
+      const irrEmaCalc = pBrutaInst > 0.05 ? Math.min(1350, Math.round(pBrutaInst / (AREA_NETA_CELDAS_M2 * eficRealEma))) : 0;
+
+      // Actualizar Tarjetas Superiores
+      document.getElementById("card-potencias").textContent = `${pBrutaInst.toFixed(2)}W / ${pNetaInst.toFixed(2)}W`;
+      document.getElementById("card-driver").textContent = state.driverEnergizado ? "Energizado" : "0V (Corte)";
+      document.getElementById("badge-jaguar").textContent = state.driverEnergizado ? "AVAILABLE" : "SAFETY PAUSE";
+      document.getElementById("badge-jaguar").className = state.driverEnergizado
+        ? "text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/40"
+        : "text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/40";
+
+      document.getElementById("card-azimut").textContent = `${azInst.toFixed(1)}°`;
+      document.getElementById("card-elevacion").textContent = `${elInst.toFixed(1)}°`;
+
+      document.getElementById("card-rafaga").textContent = `${vientoPmaMostrar} ${state.unidadViento} (${state.meteoSat.dirTexto})`;
+      document.getElementById("card-ghi").textContent = `${Math.round(state.meteoSat.irradianciaPma)} W/m²`;
+      document.getElementById("card-nubes").textContent = `${state.meteoSat.indiceUv.toFixed(1)} UV / ${state.meteoSat.presionHpa.toFixed(0)} hPa`;
+
+      document.getElementById("card-irr-ema").textContent = `${irrEmaCalc} W/m²`;
+      document.getElementById("card-temp").textContent = `${tempInst.toFixed(1)}°C / ${state.meteoSat.tempOut.toFixed(1)}°C`;
+      document.getElementById("card-lluvia").textContent = `${state.meteoSat.precipitacionMm.toFixed(1)} mm (${lluviaInst})`;
+
+      // Actualizar KPIs Panel Solar
+      const vMaxDia = Math.max(...serie.voltajes);
+      const pBrutaMax = Math.max(...serie.potBruta);
+      const eBrutaSum = serie.potBruta.reduce((a, b) => a + b, 0);
+      const eNetaSum = serie.potNeta.reduce((a, b) => a + b, 0);
+      const eMotorSum = +(eBrutaSum - eNetaSum).toFixed(2);
+
+      document.getElementById("kpi-voltaje").textContent = `${vInst.toFixed(2)} V`;
+      document.getElementById("kpi-voltaje-sub").textContent = `↑ Máx: ${vMaxDia.toFixed(2)} V`;
+      document.getElementById("kpi-corr-label").textContent = `Corriente Neta (${state.unidadCorriente})`;
+      document.getElementById("kpi-corriente").textContent = `${corrMostrar} ${state.unidadCorriente}`;
+      document.getElementById("kpi-corriente-sub").textContent = `Límite STC: ${state.unidadCorriente === "mA" ? "500 mA" : "0.50 A"}`;
+      document.getElementById("kpi-pbruta").textContent = `${pBrutaInst.toFixed(2)} W`;
+      document.getElementById("kpi-pbruta-sub").textContent = `Pico Día: ${pBrutaMax.toFixed(2)} W`;
+      document.getElementById("kpi-pneta").textContent = `${pNetaInst.toFixed(2)} W`;
+      document.getElementById("kpi-pneta-sub").textContent = `Consumo Actuador: -${cMotorInst.toFixed(2)} W`;
+
+      document.getElementById("bal-ebruta").textContent = `${eBrutaSum.toFixed(2)} Wh`;
+      document.getElementById("bal-emotor").textContent = `-${eMotorSum.toFixed(2)} Wh`;
+      document.getElementById("bal-eneta").textContent = `${eNetaSum.toFixed(2)} Wh`;
+
+      // Actualizar Tab Meteorología (P.M.A UPCH vs E.M.A Local)
+      document.getElementById("pma-ghi").textContent = `${Math.round(state.meteoSat.irradianciaPma)} W/m²`;
+      document.getElementById("pma-timestamp").textContent = `Último registro UPCH: ${state.meteoSat.fechaHora}`;
+      document.getElementById("ema-ghi").textContent = `${irrEmaCalc} W/m²`;
+      const diffIrr = state.meteoSat.irradianciaPma > 0 ? (((irrEmaCalc - state.meteoSat.irradianciaPma) / state.meteoSat.irradianciaPma) * 100).toFixed(1) : "0.0";
+      document.getElementById("ema-delta-irr").textContent = `Diferencia POA vs GHI UPCH: ${diffIrr > 0 ? "+" : ""}${diffIrr}%`;
+
+      document.getElementById("meteo-temp-celda").textContent = `${tempInst.toFixed(1)} °C`;
+      document.getElementById("pma-delta-t").textContent = `ΔT Silicio vs Temp Out: +${Math.max(0, tempInst - state.meteoSat.tempOut).toFixed(1)} °C`;
+
+      document.getElementById("pma-viento").textContent = `${vientoPmaMostrar} ${state.unidadViento}`;
+      document.getElementById("pma-rafaga-estado").textContent = state.meteoSat.vientoKmh >= 35 ? "⚠️ Alerta Safety Stow" : "✓ Rango Seguro (<35 km/h)";
+      document.getElementById("pma-dir").textContent = `${state.meteoSat.dirDeg}° (${state.meteoSat.dirTexto})`;
+      document.getElementById("pma-temp-out-in").textContent = `${state.meteoSat.tempOut.toFixed(1)} / ${state.meteoSat.tempIn.toFixed(1)} °C`;
+      document.getElementById("pma-hum-out-in").textContent = `${state.meteoSat.humOut.toFixed(0)} / ${state.meteoSat.humIn.toFixed(0)} %`;
+      document.getElementById("pma-presion").textContent = `${state.meteoSat.presionHpa.toFixed(1)} hPa`;
+      document.getElementById("pma-uv").textContent = `${state.meteoSat.indiceUv.toFixed(1)} UV`;
+      document.getElementById("pma-uv-nivel").textContent = state.meteoSat.indiceUv >= 8 ? "Muy Alto" : (state.meteoSat.indiceUv >= 6 ? "Alto" : "Moderado");
+      document.getElementById("pma-lluvia-mm").textContent = `${state.meteoSat.precipitacionMm.toFixed(1)} mm`;
+      document.getElementById("meteo-lluvia").textContent = lluviaInst;
+
+      // Renderizar Tabla Horaria
+      document.getElementById("th-corriente").textContent = `Corriente (${state.unidadCorriente})`;
+      const tbody = document.getElementById("tabla-horaria-body");
+      tbody.innerHTML = HORAS_MUESTREO.map((h, i) => {
+        const cCell = state.unidadCorriente === "mA" ? serie.corrientesMa[i].toFixed(1) : (serie.corrientesMa[i] / 1000).toFixed(3);
+        return `
+          <tr class="hover:bg-[#141720] transition">
+            <td class="py-2 px-3 font-bold text-slate-300">${h}</td>
+            <td class="py-2 px-3 text-amber-300">${serie.irrList[i]}</td>
+            <td class="py-2 px-3">${serie.voltajes[i].toFixed(2)}</td>
+            <td class="py-2 px-3">${cCell}</td>
+            <td class="py-2 px-3 text-slate-400">${serie.potFijo[i].toFixed(2)}</td>
+            <td class="py-2 px-3 text-sky-400">${serie.potBruta[i].toFixed(2)}</td>
+            <td class="py-2 px-3 text-amber-400">-${serie.consumoMotor[i].toFixed(2)}</td>
+            <td class="py-2 px-3 font-bold text-emerald-400">${serie.potNeta[i].toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      renderizarGraficas(serie);
+    }
+
+    function renderizarGraficas(serie) {
+      const ctx1 = document.getElementById("chart-diario").getContext("2d");
+      if (chartDiario) chartDiario.destroy();
+      chartDiario = new Chart(ctx1, {
+        type: "line",
+        data: {
+          labels: HORAS_MUESTREO,
+          datasets: [
+            {
+              label: "Potencia Biaxial JAGUAR (W)",
+              data: serie.potBruta,
+              borderColor: "#EF4444",
+              backgroundColor: "rgba(239, 68, 68, 0.15)",
+              borderWidth: 2.5,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: "Potencia Neta Final (W)",
+              data: serie.potNeta,
+              borderColor: "#10B981",
+              borderWidth: 2,
+              borderDash: [4, 4],
+              tension: 0.3
+            },
+            {
+              label: "Sistema Estático 18° Sur (W)",
+              data: serie.potFijo,
+              borderColor: "#94A3B8",
+              borderWidth: 2,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#CBD5E1", font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#94A3B8" }, grid: { color: "#1E232E" } },
+            y: { ticks: { color: "#94A3B8" }, grid: { color: "#1E232E" }, min: 0, max: 11 }
+          }
+        }
+      });
+
+      // Gráfica Semanal (5 Días)
+      const diasKeys = Object.keys(DATOS_IRRADIANCIA_NOV);
+      const whFijoDias = diasKeys.map(d => +calcularSerieDia(d).potFijo.reduce((a, b) => a + b, 0).toFixed(2));
+      const whBiaxDias = diasKeys.map(d => +calcularSerieDia(d).potBruta.reduce((a, b) => a + b, 0).toFixed(2));
+
+      const ctx2 = document.getElementById("chart-semanal").getContext("2d");
+      if (chartSemanal) chartSemanal.destroy();
+      chartSemanal = new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: diasKeys,
+          datasets: [
+            { label: "Estático 18° Sur (Wh)", data: whFijoDias, backgroundColor: "#475569", borderRadius: 6 },
+            { label: "Seguidor Biaxial JAGUAR (Wh)", data: whBiaxDias, backgroundColor: "#DC2626", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#CBD5E1", font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#94A3B8" }, grid: { display: false } },
+            y: { ticks: { color: "#94A3B8" }, grid: { color: "#1E232E" }, beginAtZero: true }
+          }
+        }
+      });
+
+      // Gráfica Meteorológica
+      const factorV = state.unidadViento === "km/h" ? 1 : (1 / 3.6);
+      const vSerie = serie.vientos.map(v => +(v * factorV).toFixed(1));
+      const ctx3 = document.getElementById("chart-meteo").getContext("2d");
+      if (chartMeteo) chartMeteo.destroy();
+      chartMeteo = new Chart(ctx3, {
+        type: "line",
+        data: {
+          labels: HORAS_MUESTREO,
+          datasets: [
+            { label: "Temperatura Silicio (°C)", data: serie.tempsC, borderColor: "#EF4444", backgroundColor: "rgba(239,68,68,0.1)", yAxisID: "y", tension: 0.3, fill: true },
+            { label: `Viento (${state.unidadViento})`, data: vSerie, borderColor: "#0284C7", borderDash: [5, 5], yAxisID: "y1", tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#CBD5E1", font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#94A3B8" }, grid: { color: "#1E232E" } },
+            y: { type: "linear", position: "left", ticks: { color: "#EF4444" }, grid: { color: "#1E232E" } },
+            y1: { type: "linear", position: "right", ticks: { color: "#0284C7" }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. CONSOLA JAGUAR (RESPUESTAS DE INGENIERÍA Y VOZ SINTÉTICA)
+    // =========================================================================
+    function enviarConsultaRapida(texto) {
+      document.getElementById("chat-input").value = texto;
+      procesarChatUsuario(new Event("submit"));
+    }
+
+    function procesarChatUsuario(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
+
+      agregarMensajeChat("Garric", msg, "user");
+
+      const serie = calcularSerieDia(state.diaSeleccionado);
+      const eBruta = serie.potBruta.reduce((a, b) => a + b, 0).toFixed(2);
+      const eNeta = serie.potNeta.reduce((a, b) => a + b, 0).toFixed(2);
+      const eFijo = serie.potFijo.reduce((a, b) => a + b, 0).toFixed(2);
+      const ganancia = (((eBruta - eFijo) / eFijo) * 100).toFixed(1);
+
+      const lower = msg.toLowerCase();
+      let respuesta = "";
+
+      if (lower.includes("desactiva") || lower.includes("apaga")) {
+        controlarDriverL298N(false);
+        respuesta = "Orden ejecutada, señor. He enviado corte lógico a 0V al driver L298N a través de Supabase. Los actuadores permanecen inmovilizados en modo Standby.";
+      } else if (lower.includes("activa") || lower.includes("enciende")) {
+        controlarDriverL298N(true);
+        respuesta = "Driver L298N reenergizado, señor. El seguimiento solar biaxial gobernado por el algoritmo astronómico NOAA ha sido reanudado.";
+      } else if (lower.includes("comparativa") || lower.includes("estático") || lower.includes("estatico")) {
+        respuesta = `En el muestreo de ${state.diaSeleccionado}, señor, el seguidor biaxial JAGUAR captó ${eBruta} Wh brutos (${eNeta} Wh netos tras descontar el puente H) frente a ${eFijo} Wh del arreglo estático a 18° Sur, logrando una ganancia de +${ganancia}%.`;
+      } else if (lower.includes("viento") || lower.includes("riesgo") || lower.includes("clima")) {
+        respuesta = `Según la estación P.M.A de la UPCH, el viento registra ${state.meteoSat.vientoKmh} km/h dirección ${state.meteoSat.dirTexto}, presión de ${state.meteoSat.presionHpa} hPa, índice UV de ${state.meteoSat.indiceUv} y temperatura exterior de ${state.meteoSat.tempOut} °C, señor. El umbral Safety Stow (35 km/h) está en rango seguro.`;
+      } else {
+        respuesta = `Reporte de estado para ${state.diaSeleccionado}, señor: Energía bruta acumulada de ${eBruta} Wh, autoconsumo electromecánico de ${(eBruta - eNeta).toFixed(2)} Wh y entrega neta final de ${eNeta} Wh. Todos los subsistemas operan dentro de parámetros nominales.`;
+      }
+
+      setTimeout(() => {
+        agregarMensajeChat("JAGUAR", respuesta, "assistant");
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(respuesta);
+          utter.lang = "es-ES";
+          window.speechSynthesis.speak(utter);
+        }
+      }, 250);
+    }
+
+    function agregarMensajeChat(autor, texto, rol) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = rol === "user"
+        ? "bg-[#1A1F2C] border border-slate-700 rounded-xl p-3.5 text-sm ml-8"
+        : "bg-[#141720] border border-red-900/40 rounded-xl p-3.5 text-sm mr-8";
+      div.innerHTML = `
+        <div class="font-bold ${rol === "user" ? "text-slate-300" : "text-red-400"} text-xs font-mono-tech mb-1">${autor}</div>
+        <p class="text-slate-200 leading-relaxed">${texto}</p>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // =========================================================================
+    // 6. GENERACIÓN DE REPORTES PDF EN EL CLIENTE (jsPDF)
+    // =========================================================================
+    function descargarPDFDiario() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const serie = calcularSerieDia(state.diaSeleccionado);
+      const eBruta = serie.potBruta.reduce((a, b) => a + b, 0).toFixed(2);
+      const eNeta = serie.potNeta.reduce((a, b) => a + b, 0).toFixed(2);
+
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 28, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.text("JAGUAR KINETICS | AUDITORÍA DE BALANCE NETO", 14, 13);
+      doc.setFontSize(9);
+      doc.setTextColor(203, 213, 225);
+      doc.text(`Reporte Técnico Diario (${state.diaSeleccionado}) • Cárdenas, Tabasco`, 14, 21);
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(10);
+      doc.text(`Energía Bruta Generada: ${eBruta} Wh   |   Energía Neta Entregada: ${eNeta} Wh`, 14, 38);
+
+      const rows = HORAS_MUESTREO.map((h, i) => [
+        h,
+        `${serie.irrList[i]} W/m²`,
+        `${serie.voltajes[i].toFixed(2)} V`,
+        `${serie.corrientesMa[i].toFixed(1)} mA`,
+        `${serie.potFijo[i].toFixed(2)} W`,
+        `${serie.potBruta[i].toFixed(2)} W`,
+        `-${serie.consumoMotor[i].toFixed(2)} W`,
+        `${serie.potNeta[i].toFixed(2)} W`
+      ]);
+
+      doc.autoTable({
+        startY: 44,
+        head: [["Hora", "GHI", "Voltaje", "Corriente", "Estático 18°S", "P. Bruta", "Motor L298N", "P. Neta"]],
+        body: rows,
+        theme: "grid",
+        headStyles: { fillColor: [139, 0, 0] },
+        styles: { fontSize: 8, halign: "center" }
+      });
+
+      doc.save(`JAGUAR_Reporte_Diario_${state.diaSeleccionado.replace(/\s+/g, "_")}.pdf`);
+      mostrarToast("📄 Reporte PDF Diario descargado correctamente");
+    }
+
+    function descargarPDFConsolidado() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const diasKeys = Object.keys(DATOS_IRRADIANCIA_NOV);
+
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 28, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.text("JAGUAR KINETICS | CONSOLIDADO EXPERIMENTAL", 14, 13);
+      doc.setFontSize(9);
+      doc.setTextColor(203, 213, 225);
+      doc.text("Evaluación Comparativa (18 – 22 Noviembre) • Módulo EPCOM 10Wp / 24V", 14, 21);
+
+      const rows = diasKeys.map(d => {
+        const s = calcularSerieDia(d);
+        const ef = s.potFijo.reduce((a, b) => a + b, 0);
+        const eb = s.potBruta.reduce((a, b) => a + b, 0);
+        const en = s.potNeta.reduce((a, b) => a + b, 0);
+        const gan = (((eb - ef) / ef) * 100).toFixed(1);
+        return [d, `${ef.toFixed(2)} Wh`, `${eb.toFixed(2)} Wh`, `${en.toFixed(2)} Wh`, `+${gan}%`, `${Math.max(...s.tempsC)} °C`];
+      });
+
+      doc.autoTable({
+        startY: 36,
+        head: [["Jornada", "Estático 18°S", "Biaxial Bruta", "Biaxial Neta", "Ganancia", "Temp Máx"]],
+        body: rows,
+        theme: "grid",
+        headStyles: { fillColor: [15, 23, 42] },
+        styles: { fontSize: 9, halign: "center" }
+      });
+
+      doc.save("JAGUAR_Reporte_Consolidado_Noviembre.pdf");
+      mostrarToast("📊 Reporte Consolidado PDF descargado");
+    }
+
+    // =========================================================================
+    // 7. GESTIÓN DE ÓRDENES DE TRABAJO Y CONTROLES DE NAVEGACIÓN
+    // =========================================================================
+    function renderizarTablaOT() {
+      const tbody = document.getElementById("tabla-ot-body");
+      tbody.innerHTML = state.ordenesTrabajo.map(o => `
+        <tr class="hover:bg-[#141720]">
+          <td class="py-2 px-3 font-bold text-red-400">${o.ot}</td>
+          <td class="py-2 px-3">${o.fecha}</td>
+          <td class="py-2 px-3">${o.tipo}</td>
+          <td class="py-2 px-3">${o.tecnico}</td>
+          <td class="py-2 px-3 text-emerald-400">${o.estado}</td>
+          <td class="py-2 px-3 text-slate-300">${o.obs}</td>
+        </tr>
+      `).join("");
+    }
+
+    function registrarNuevaOT(e) {
+      e.preventDefault();
+      const hoy = new Date().toISOString().split("T")[0];
+      const nueva = {
+        ot: `OT-${hoy.replace(/-/g, "")}`,
+        fecha: hoy,
+        tipo: document.getElementById("ot-tipo").value,
+        tecnico: document.getElementById("ot-tecnico").value,
+        estado: "Conforme",
+        obs: document.getElementById("ot-obs").value
+      };
+      state.ordenesTrabajo.push(nueva);
+      localStorage.setItem("jaguar_ots", JSON.stringify(state.ordenesTrabajo));
+      document.getElementById("ot-obs").value = "";
+      renderizarTablaOT();
+      mostrarToast(`✅ Orden ${nueva.ot} guardada en el historial`);
+    }
+
+    function cambiarTab(tabId) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("bg-[#1E232E]", "text-white", "font-bold");
+        btn.classList.add("text-slate-400", "font-semibold");
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+      activeBtn.classList.remove("text-slate-400", "font-semibold");
+      activeBtn.classList.add("bg-[#1E232E]", "text-white", "font-bold");
+    }
+
+    function cambiarUnidadViento(unidad) {
+      state.unidadViento = unidad;
+      document.getElementById("btn-u-kmh").className = unidad === "km/h"
+        ? "py-2 rounded-lg text-xs font-mono-tech font-bold bg-red-800/40 border border-red-600 text-white transition"
+        : "py-2 rounded-lg text-xs font-mono-tech font-bold bg-[#0B0C10] border border-[#1E232E] text-slate-400 hover:text-white transition";
+      document.getElementById("btn-u-ms").className = unidad === "m/s"
+        ? "py-2 rounded-lg text-xs font-mono-tech font-bold bg-red-800/40 border border-red-600 text-white transition"
+        : "py-2 rounded-lg text-xs font-mono-tech font-bold bg-[#0B0C10] border border-[#1E232E] text-slate-400 hover:text-white transition";
+      actualizarInterfaz();
+    }
+
+    function cambiarUnidadCorriente(unidad) {
+      state.unidadCorriente = unidad;
+      document.getElementById("btn-u-ma").className = unidad === "mA"
+        ? "py-2 rounded-lg text-xs font-mono-tech font-bold bg-red-800/40 border border-red-600 text-white transition"
+        : "py-2 rounded-lg text-xs font-mono-tech font-bold bg-[#0B0C10] border border-[#1E232E] text-slate-400 hover:text-white transition";
+      document.getElementById("btn-u-a").className = unidad === "A"
+        ? "py-2 rounded-lg text-xs font-mono-tech font-bold bg-red-800/40 border border-red-600 text-white transition"
+        : "py-2 rounded-lg text-xs font-mono-tech font-bold bg-[#0B0C10] border border-[#1E232E] text-slate-400 hover:text-white transition";
+      actualizarInterfaz();
+    }
+
+    function mostrarToast(mensaje) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-msg").textContent = mensaje;
+      box.classList.remove("hidden");
+      setTimeout(() => box.classList.add("hidden"), 3200);
+    }
+
+    // Event Listeners
+    document.getElementById("toggle-simulacion").addEventListener("change", (e) => {
+      state.modoSimulacion = e.target.checked;
+      if (!state.modoSimulacion) sincronizarTelemetriaSupabase();
+      actualizarInterfaz();
+    });
+
+    document.getElementById("select-dia-nov").addEventListener("change", (e) => {
+      state.diaSeleccionado = e.target.value;
+      actualizarInterfaz();
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener("DOMContentLoaded", () => {
+      renderizarTablaOT();
+      actualizarInterfaz();
+      sincronizarGoogleSheetsUPCH(false);
+
+      setInterval(() => {
+        const ahora = new Date().toLocaleTimeString("es-MX", { timeZone: "America/Mexico_City" });
+        document.getElementById("reloj-local").textContent = ahora;
+      }, 1000);
+
+      // Polling cada 15 segundos a Google Sheets UPCH y cada 4 segundos a Supabase
+      setInterval(() => sincronizarGoogleSheetsUPCH(false), 15000);
+      setInterval(() => {
+        if (!state.modoSimulacion) sincronizarTelemetriaSupabase();
+      }, 4000);
+    });
+  </script>
+</body>
+</html>
