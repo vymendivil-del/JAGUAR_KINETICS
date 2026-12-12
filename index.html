@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JAGUAR KINETICS | Sistema Fotovoltaico Biaxial</title>
+  <!-- Favicon oficial de pestaña -->
+  <link rel="icon" type="image/png" href="JAGUAR_blanco.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -87,20 +89,26 @@
     </div>
   </div>
 
-  <!-- BARRA LATERAL (SIDEBAR) -->
-  <aside class="w-full lg:w-72 bg-[#0E1015] border-b lg:border-b-0 lg:border-r border-[#1E232E] p-5 flex flex-col justify-between z-10 shrink-0">
+  <!-- Fondo oscuro móvil cuando la barra lateral está abierta -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <!-- BARRA LATERAL PLEGABLE (SIDEBAR) -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-72 bg-[#0E1015] border-r border-[#1E232E] p-5 flex flex-col justify-between z-40 transition-all duration-300 -translate-x-full lg:translate-x-0 shrink-0 overflow-y-auto">
     <div>
-      <!-- Identidad Visual -->
-      <div class="flex items-center gap-3 pb-4 border-b border-[#1E232E]">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-700 to-red-950 border border-red-500/40 flex items-center justify-center shadow-lg">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+      <!-- Cabecera de Barra Lateral con Logo Oficial y Botón de Cierre -->
+      <div class="flex items-center justify-between gap-2 pb-4 border-b border-[#1E232E]">
+        <div class="flex-1 min-w-0">
+          <img src="Logo_jaguar_blanco.png" alt="JAGUAR KINETICS" class="max-h-14 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('sidebar-fallback-title').classList.remove('hidden');" />
+          <div id="sidebar-fallback-title" class="hidden">
+            <h1 class="font-orbitron font-extrabold text-base tracking-wider bg-gradient-to-r from-white via-red-400 to-red-700 bg-clip-text text-transparent">JAGUAR KINETICS</h1>
+            <p class="text-[11px] font-mono-tech text-slate-400 tracking-widest">GITHUB PAGES CLOUD</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" title="Ocultar barra lateral" class="p-2 rounded-lg bg-[#0B0C10] hover:bg-[#1E232E] border border-[#1E232E] text-slate-400 hover:text-white transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
-        </div>
-        <div>
-          <h1 class="font-orbitron font-extrabold text-base tracking-wider bg-gradient-to-r from-white via-red-400 to-red-700 bg-clip-text text-transparent">JAGUAR KINETICS</h1>
-          <p class="text-[11px] font-mono-tech text-slate-400 tracking-widest">GITHUB PAGES CLOUD</p>
-        </div>
+        </button>
       </div>
 
       <!-- Configuración del Sistema -->
@@ -162,15 +170,40 @@
       </div>
     </div>
 
-    <!-- Pie de Sidebar -->
-    <div class="mt-6 pt-4 border-t border-[#1E232E] text-[11px] text-slate-500 font-mono-tech flex items-center justify-between">
-      <span>Cárdenas, Tab. (18.00°N)</span>
-      <span id="reloj-local" class="text-slate-300">--:--:--</span>
+    <!-- Pie de Sidebar con Emblema JK -->
+    <div class="mt-6 pt-4 border-t border-[#1E232E] flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <img src="JK_logo.png" alt="JK" class="h-5 w-auto object-contain opacity-85" onerror="this.style.display='none'" />
+        <span class="text-[11px] text-slate-500 font-mono-tech">Cárdenas, Tab.</span>
+      </div>
+      <span id="reloj-local" class="text-[11px] text-slate-300 font-mono-tech">--:--:--</span>
     </div>
   </aside>
 
   <!-- CONTENIDO PRINCIPAL -->
   <main class="flex-1 p-4 sm:p-6 lg:p-8 z-10 max-w-full overflow-x-hidden">
+
+    <!-- BARRA SUPERIOR DE CONTROL (BOTÓN ABRIR/CERRAR SIDEBAR + IDENTIDAD) -->
+    <header class="flex items-center justify-between gap-3 mb-5 bg-[#0E1015]/90 border border-[#1E232E] rounded-xl px-3.5 py-2.5">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" id="btn-open-sidebar" title="Mostrar / Ocultar panel lateral" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#161922] hover:bg-[#1E232E] border border-[#2D323E] text-slate-200 text-xs font-semibold transition">
+          <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span id="btn-sidebar-label" class="hidden sm:inline">Panel Lateral</span>
+        </button>
+        <img src="JAGUAR_blanco.png" alt="JAGUAR" class="h-8 w-auto object-contain" onerror="this.style.display='none'" />
+        <div class="hidden sm:block">
+          <span class="font-orbitron font-extrabold text-sm tracking-widest text-white">JAGUAR KINETICS</span>
+          <span class="ml-2 text-[11px] font-mono-tech text-slate-400">| SUPERVISIÓN BIAXIAL</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="header-status-pill" class="text-[11px] font-mono-tech px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">● SISTEMA ACTIVO</span>
+        <img src="JK_logo.png" alt="JK" class="h-6 w-auto object-contain hidden md:block opacity-90" onerror="this.style.display='none'" />
+      </div>
+    </header>
 
     <!-- TARJETAS SUPERIORES DE SUPERVISIÓN (ESTILO RENDER) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 mb-6">
@@ -373,9 +406,12 @@
     <!-- ===================================================================== -->
     <section id="tab-consola" class="tab-section hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0E1015] border border-[#1E232E] rounded-xl p-4">
-        <div>
-          <h2 class="font-orbitron font-extrabold text-lg sm:text-xl bg-gradient-to-r from-white via-red-400 to-red-700 bg-clip-text text-transparent">CONSOLA COGNITIVA JAGUAR</h2>
-          <p id="diagnostico-banner" class="text-xs text-slate-400 mt-0.5">💡 Supervisión 24/7: Operación nominal continua sin anomalías.</p>
+        <div class="flex items-center gap-3.5">
+          <img src="Logo_jaguar_blanco.png" alt="JAGUAR KINETICS" class="h-12 w-auto object-contain" onerror="this.style.display='none'" />
+          <div>
+            <h2 class="font-orbitron font-extrabold text-base sm:text-lg bg-gradient-to-r from-white via-red-400 to-red-700 bg-clip-text text-transparent">CONSOLA COGNITIVA JAGUAR</h2>
+            <p id="diagnostico-banner" class="text-xs text-slate-400 mt-0.5">💡 Supervisión 24/7: Operación nominal continua sin anomalías.</p>
+          </div>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-xs text-slate-400">Modo:</span>
@@ -593,6 +629,43 @@
 
   <script>
     // =========================================================================
+    // 0. CONTROL PLEGABLE DE BARRA LATERAL (MÓVIL Y ESCRITORIO)
+    // =========================================================================
+    let sidebarAbiertoDesktop = true;
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      const esEscritorio = window.innerWidth >= 1024;
+
+      if (esEscritorio) {
+        sidebarAbiertoDesktop = !sidebarAbiertoDesktop;
+        if (sidebarAbiertoDesktop) {
+          sidebar.classList.remove("lg:hidden", "-translate-x-full");
+          sidebar.classList.add("lg:translate-x-0");
+        } else {
+          sidebar.classList.add("lg:hidden", "-translate-x-full");
+          sidebar.classList.remove("lg:translate-x-0");
+        }
+      } else {
+        const estaOcultoMovil = sidebar.classList.contains("-translate-x-full");
+        if (estaOcultoMovil) {
+          sidebar.classList.remove("-translate-x-full");
+          backdrop.classList.remove("hidden");
+        } else {
+          sidebar.classList.add("-translate-x-full");
+          backdrop.classList.add("hidden");
+        }
+      }
+      // Redimensionar gráficas suavemente tras cambiar ancho
+      setTimeout(() => {
+        if (chartDiario) chartDiario.resize();
+        if (chartSemanal) chartSemanal.resize();
+        if (chartMeteo) chartMeteo.resize();
+      }, 310);
+    }
+
+    // =========================================================================
     // 1. CONSTANTES FÍSICAS, SUPABASE Y DATOS EXPERIMENTALES (18 - 22 NOV)
     // =========================================================================
     const SUPABASE_URL = "https://uepycvoyvvdejebrlbuv.supabase.co";
@@ -775,10 +848,8 @@
         const idxUv    = buscarColumnaPorNombre(headers, ["uv"]);
         const idxLluv  = buscarColumnaPorNombre(headers, ["pluvial"]) !== -1 ? buscarColumnaPorNombre(headers, ["pluvial"]) : buscarColumnaPorNombre(headers, ["precip"]);
 
-        // Detectar si la columna de viento en Sheets está en m/s
         const vientoEnMs = idxViento >= 0 && headers[idxViento].toLowerCase().includes("m/s");
 
-        // Convertir fecha + hora (1 o 2 dígitos en hora) a marca numérica real para evitar fallos alfabéticos ("9:59" > "21:15")
         const aTimestamp = (fStr, hStr) => {
           const mF = fStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
           if (!mF) return 0;
@@ -789,7 +860,6 @@
           return new Date(parseInt(mF[1], 10), parseInt(mF[2], 10) - 1, parseInt(mF[3], 10), hh, mm, ss).getTime();
         };
 
-        // Recorrer filas válidas (ignorando separadores como "--- DÍA 2026-12-11 ---") y elegir la marca temporal más reciente
         let filaMasReciente = null;
         let marcaTiempoTexto = "";
         let timestampMax = 0;
@@ -844,7 +914,7 @@
         actualizarInterfaz();
         if (notificar) mostrarToast("🛰️ Datos sincronizados desde estación UPCH (Google Sheets)");
       } catch (e) {
-        console.warn("No se pudo leer Google Sheets directamente (verifica que esté compartido como 'Cualquier persona con el enlace puede leer'):", e);
+        console.warn("No se pudo leer Google Sheets directamente:", e);
         document.getElementById("badge-pma").textContent = "SHEETS PRIVADO";
         document.getElementById("badge-pma").className = "text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/40";
         if (notificar) mostrarToast("⚠️ Cambia el permiso del Google Sheet a 'Cualquier persona con el enlace: Lector'");
@@ -896,29 +966,6 @@
       }
     }
 
-    async function obtenerPronosticoOpenMeteo() {
-      try {
-        const url = "https://api.open-meteo.com/v1/forecast?latitude=18.0011&longitude=-93.3756&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,direct_normal_irradiance,diffuse_radiation&hourly=wind_gusts_10m&timezone=America%2FMexico_City";
-        const res = await fetch(url);
-        if (res.ok) {
-          const json = await res.json();
-          const cur = json.current || {};
-          const rafaga1h = (json.hourly && json.hourly.wind_gusts_10m && json.hourly.wind_gusts_10m[1]) || cur.wind_gusts_10m || 0;
-          const ghi = Math.max(0, (cur.direct_normal_irradiance || 0) + (cur.diffuse_radiation || 0));
-          state.meteoSat = {
-            rafaga1h: +rafaga1h.toFixed(1),
-            dir: cur.wind_direction_10m || 0,
-            ghi: Math.round(ghi),
-            nubes: cur.cloud_cover || 0,
-            tempAmb: cur.temperature_2m || 26.0
-          };
-          actualizarInterfaz();
-        }
-      } catch (e) {
-        console.warn("Open-Meteo usando respaldo local");
-      }
-    }
-
     // =========================================================================
     // 4. ACTUALIZACIÓN DE UI, GRÁFICAS Y TABLAS
     // =========================================================================
@@ -957,23 +1004,25 @@
         document.getElementById("etiqueta-periodo-badge").textContent = `Muestreo: ${state.diaSeleccionado}`;
       }
 
-      // Conversión de unidades
       const factorViento = state.unidadViento === "km/h" ? 1 : (1 / 3.6);
       const vientoPmaMostrar = (state.meteoSat.vientoKmh * factorViento).toFixed(1);
       const corrMostrar = state.unidadCorriente === "mA" ? iMaInst.toFixed(1) : (iMaInst / 1000).toFixed(3);
 
-      // Cálculo de Irradiancia E.M.A (Piranómetro fotovoltaico del panel)
       const factorTermicoEma = Math.max(0.7, 1.0 + (-0.0039) * Math.max(0, tempInst - 25.0));
       const eficRealEma = (POTENCIA_MAX_PANEL_W / (1000.0 * AREA_NETA_CELDAS_M2)) * factorTermicoEma;
       const irrEmaCalc = pBrutaInst > 0.05 ? Math.min(1350, Math.round(pBrutaInst / (AREA_NETA_CELDAS_M2 * eficRealEma))) : 0;
 
-      // Actualizar Tarjetas Superiores
       document.getElementById("card-potencias").textContent = `${pBrutaInst.toFixed(2)}W / ${pNetaInst.toFixed(2)}W`;
       document.getElementById("card-driver").textContent = state.driverEnergizado ? "Energizado" : "0V (Corte)";
       document.getElementById("badge-jaguar").textContent = state.driverEnergizado ? "AVAILABLE" : "SAFETY PAUSE";
       document.getElementById("badge-jaguar").className = state.driverEnergizado
         ? "text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/40"
         : "text-[11px] font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/40";
+
+      document.getElementById("header-status-pill").textContent = state.driverEnergizado ? "● SISTEMA ACTIVO" : "● CORTE 0V (STANDBY)";
+      document.getElementById("header-status-pill").className = state.driverEnergizado
+        ? "text-[11px] font-mono-tech px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
+        : "text-[11px] font-mono-tech px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/30";
 
       document.getElementById("card-azimut").textContent = `${azInst.toFixed(1)}°`;
       document.getElementById("card-elevacion").textContent = `${elInst.toFixed(1)}°`;
@@ -986,7 +1035,6 @@
       document.getElementById("card-temp").textContent = `${tempInst.toFixed(1)}°C / ${state.meteoSat.tempOut.toFixed(1)}°C`;
       document.getElementById("card-lluvia").textContent = `${state.meteoSat.precipitacionMm.toFixed(1)} mm (${lluviaInst})`;
 
-      // Actualizar KPIs Panel Solar
       const vMaxDia = Math.max(...serie.voltajes);
       const pBrutaMax = Math.max(...serie.potBruta);
       const eBrutaSum = serie.potBruta.reduce((a, b) => a + b, 0);
@@ -1007,7 +1055,6 @@
       document.getElementById("bal-emotor").textContent = `-${eMotorSum.toFixed(2)} Wh`;
       document.getElementById("bal-eneta").textContent = `${eNetaSum.toFixed(2)} Wh`;
 
-      // Actualizar Tab Meteorología (P.M.A UPCH vs E.M.A Local)
       document.getElementById("pma-ghi").textContent = `${Math.round(state.meteoSat.irradianciaPma)} W/m²`;
       document.getElementById("pma-timestamp").textContent = `Último registro UPCH: ${state.meteoSat.fechaHora}`;
       document.getElementById("ema-ghi").textContent = `${irrEmaCalc} W/m²`;
@@ -1028,7 +1075,6 @@
       document.getElementById("pma-lluvia-mm").textContent = `${state.meteoSat.precipitacionMm.toFixed(1)} mm`;
       document.getElementById("meteo-lluvia").textContent = lluviaInst;
 
-      // Renderizar Tabla Horaria
       document.getElementById("th-corriente").textContent = `Corriente (${state.unidadCorriente})`;
       const tbody = document.getElementById("tabla-horaria-body");
       tbody.innerHTML = HORAS_MUESTREO.map((h, i) => {
@@ -1095,7 +1141,6 @@
         }
       });
 
-      // Gráfica Semanal (5 Días)
       const diasKeys = Object.keys(DATOS_IRRADIANCIA_NOV);
       const whFijoDias = diasKeys.map(d => +calcularSerieDia(d).potFijo.reduce((a, b) => a + b, 0).toFixed(2));
       const whBiaxDias = diasKeys.map(d => +calcularSerieDia(d).potBruta.reduce((a, b) => a + b, 0).toFixed(2));
@@ -1122,7 +1167,6 @@
         }
       });
 
-      // Gráfica Meteorológica
       const factorV = state.unidadViento === "km/h" ? 1 : (1 / 3.6);
       const vSerie = serie.vientos.map(v => +(v * factorV).toFixed(1));
       const ctx3 = document.getElementById("chart-meteo").getContext("2d");
@@ -1215,27 +1259,50 @@
     }
 
     // =========================================================================
-    // 6. GENERACIÓN DE REPORTES PDF EN EL CLIENTE (jsPDF)
+    // 6. GENERACIÓN DE REPORTES PDF CON LOGO OFICIAL (Logo jaguar.png)
     // =========================================================================
-    function descargarPDFDiario() {
+    function cargarImagenBase64(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "Anonymous";
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function descargarPDFDiario() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       const serie = calcularSerieDia(state.diaSeleccionado);
       const eBruta = serie.potBruta.reduce((a, b) => a + b, 0).toFixed(2);
       const eNeta = serie.potNeta.reduce((a, b) => a + b, 0).toFixed(2);
 
+      const logoDataUrl = await cargarImagenBase64("Logo jaguar.png");
+
       doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, 210, 28, "F");
+      doc.rect(0, 0, 210, 30, "F");
+      if (logoDataUrl) {
+        doc.addImage(logoDataUrl, "PNG", 12, 4, 42, 22);
+      }
+      const textX = logoDataUrl ? 60 : 14;
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
-      doc.text("JAGUAR KINETICS | AUDITORÍA DE BALANCE NETO", 14, 13);
+      doc.setFontSize(14);
+      doc.text("JAGUAR KINETICS | AUDITORÍA DE BALANCE NETO", textX, 14);
       doc.setFontSize(9);
       doc.setTextColor(203, 213, 225);
-      doc.text(`Reporte Técnico Diario (${state.diaSeleccionado}) • Cárdenas, Tabasco`, 14, 21);
+      doc.text(`Reporte Técnico Diario (${state.diaSeleccionado}) • Cárdenas, Tabasco`, textX, 22);
 
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(10);
-      doc.text(`Energía Bruta Generada: ${eBruta} Wh   |   Energía Neta Entregada: ${eNeta} Wh`, 14, 38);
+      doc.text(`Energía Bruta Generada: ${eBruta} Wh   |   Energía Neta Entregada: ${eNeta} Wh`, 14, 40);
 
       const rows = HORAS_MUESTREO.map((h, i) => [
         h,
@@ -1249,7 +1316,7 @@
       ]);
 
       doc.autoTable({
-        startY: 44,
+        startY: 46,
         head: [["Hora", "GHI", "Voltaje", "Corriente", "Estático 18°S", "P. Bruta", "Motor L298N", "P. Neta"]],
         body: rows,
         theme: "grid",
@@ -1261,19 +1328,25 @@
       mostrarToast("📄 Reporte PDF Diario descargado correctamente");
     }
 
-    function descargarPDFConsolidado() {
+    async function descargarPDFConsolidado() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       const diasKeys = Object.keys(DATOS_IRRADIANCIA_NOV);
 
+      const logoDataUrl = await cargarImagenBase64("Logo jaguar.png");
+
       doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, 210, 28, "F");
+      doc.rect(0, 0, 210, 30, "F");
+      if (logoDataUrl) {
+        doc.addImage(logoDataUrl, "PNG", 12, 4, 42, 22);
+      }
+      const textX = logoDataUrl ? 60 : 14;
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
-      doc.text("JAGUAR KINETICS | CONSOLIDADO EXPERIMENTAL", 14, 13);
+      doc.setFontSize(14);
+      doc.text("JAGUAR KINETICS | CONSOLIDADO EXPERIMENTAL", textX, 14);
       doc.setFontSize(9);
       doc.setTextColor(203, 213, 225);
-      doc.text("Evaluación Comparativa (18 – 22 Noviembre) • Módulo EPCOM 10Wp / 24V", 14, 21);
+      doc.text("Evaluación Comparativa (18 – 22 Noviembre) • Módulo EPCOM 10Wp / 24V", textX, 22);
 
       const rows = diasKeys.map(d => {
         const s = calcularSerieDia(d);
@@ -1285,7 +1358,7 @@
       });
 
       doc.autoTable({
-        startY: 36,
+        startY: 38,
         head: [["Jornada", "Estático 18°S", "Biaxial Bruta", "Biaxial Neta", "Ganancia", "Temp Máx"]],
         body: rows,
         theme: "grid",
@@ -1374,7 +1447,6 @@
       setTimeout(() => box.classList.add("hidden"), 3200);
     }
 
-    // Event Listeners
     document.getElementById("toggle-simulacion").addEventListener("change", (e) => {
       state.modoSimulacion = e.target.checked;
       if (!state.modoSimulacion) sincronizarTelemetriaSupabase();
@@ -1386,7 +1458,6 @@
       actualizarInterfaz();
     });
 
-    // Inicialización al cargar la página
     window.addEventListener("DOMContentLoaded", () => {
       renderizarTablaOT();
       actualizarInterfaz();
@@ -1397,7 +1468,6 @@
         document.getElementById("reloj-local").textContent = ahora;
       }, 1000);
 
-      // Polling cada 15 segundos a Google Sheets UPCH y cada 4 segundos a Supabase
       setInterval(() => sincronizarGoogleSheetsUPCH(false), 15000);
       setInterval(() => {
         if (!state.modoSimulacion) sincronizarTelemetriaSupabase();
